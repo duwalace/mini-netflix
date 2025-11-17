@@ -1,0 +1,243 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║                  🎬 MINI-FLIX - SOLUÇÃO COMPLETA                  ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+📋 EXPLICAÇÃO: Por que não aparece conteúdo?
+─────────────────────────────────────────────────────────────────────
+
+O Mini-Flix funciona assim:
+
+   FRONTEND (React)          BACKEND (API)         BANCO (SQLite)
+   ┌─────────────┐          ┌──────────┐          ┌──────────┐
+   │   Home      │──────────▶│ Express  │─────────▶│  Titles  │
+   │ Port 5174   │  HTTP    │ Port 3001│  Prisma  │  dev.db  │
+   └─────────────┘          └──────────┘          └──────────┘
+        │                         │                      │
+        │                         │                      │
+    Mostra lista            Busca dados             Armazena
+    de filmes               e retorna JSON          filmes/séries
+
+❌ Se não aparece conteúdo:
+   1. Backend NÃO está rodando (porta 3001 offline)
+   2. Banco de dados está VAZIO (0 títulos)
+   3. Erro de CORS ou conexão
+
+───────────────────────────────────────────────────────────────────
+
+✅ SOLUÇÃO RÁPIDA (3 PASSOS):
+─────────────────────────────────────────────────────────────────────
+
+1️⃣  VERIFICAR STATUS:
+    
+    .\verificar-status.ps1
+    
+    → Mostra o que está faltando
+
+
+2️⃣  INICIAR BACKEND:
+    
+    cd server
+    npm run dev
+    
+    → Aguarde: "API rodando em http://localhost:3001"
+
+
+3️⃣  CRIAR DADOS (primeira vez):
+    
+    Invoke-WebRequest -Uri "http://localhost:3001/api/dev/seed" -Method POST
+    
+    → Retorna: {"id":1,"name":"Filme Exemplo",...}
+
+
+4️⃣  INICIAR FRONTEND:
+    
+    cd web
+    npm run dev
+    
+    → Abre automaticamente em http://localhost:5174
+
+───────────────────────────────────────────────────────────────────
+
+🚀 SOLUÇÃO AUTOMÁTICA (1 COMANDO):
+─────────────────────────────────────────────────────────────────────
+
+    .\iniciar-projeto.ps1
+
+Esse script faz TUDO automaticamente:
+- Verifica dependências
+- Cria banco se não existir
+- Popula dados se estiver vazio
+- Inicia backend e frontend em janelas separadas
+
+───────────────────────────────────────────────────────────────────
+
+🔍 COMO FUNCIONA CADA TELA:
+─────────────────────────────────────────────────────────────────────
+
+📺 TELA HOME (/)
+────────────────
+Componente: web/src/pages/Home.jsx
+
+1. useEffect() executa ao carregar
+2. axios.get('http://localhost:3001/api/titles')
+3. Recebe array de títulos: [{id, name, description, ...}]
+4. Renderiza:
+   └─ Banner (1º título em destaque)
+   └─ MovieRow "Recentes" (6 primeiros)
+   └─ MovieRow "Populares" (6 últimos)
+   └─ MovieRow "Catálogo Completo" (todos)
+
+Se lista estiver vazia (titles.length === 0):
+   → Mostra: "Nenhum título disponível"
+
+
+🎬 TELA WATCH (/watch/:id)
+──────────────────────────
+Componente: web/src/pages/Watch.jsx
+
+1. useParams() pega ID da URL (/watch/1)
+2. axios.get(`http://localhost:3001/api/titles/${id}`)
+3. Recebe dados do título específico
+4. Monta URL do vídeo:
+   → videoSrc = http://localhost:3001/media/movies/exemplo/master.m3u8
+5. Renderiza:
+   └─ VideoPlayer (hls.js)
+   └─ Informações (nome, descrição, duração)
+   └─ Recomendações (outros 6 filmes)
+
+───────────────────────────────────────────────────────────────────
+
+📊 DADOS NO BANCO:
+─────────────────────────────────────────────────────────────────────
+
+Tabela: Title
+Campos:
+  - id          (Gerado automaticamente)
+  - name        (Nome do filme/série)
+  - description (Descrição)
+  - coverUrl    (URL da capa: /media/capas/xxx.jpg)
+  - hlsPath     (Caminho do vídeo: /media/movies/xxx/master.m3u8)
+  - duration    (Duração em minutos)
+
+Exemplo de registro:
+{
+  "id": 1,
+  "name": "Filme Exemplo",
+  "description": "Conteúdo local em HLS gerado com FFmpeg.",
+  "coverUrl": "/media/capas/exemplo.jpg",
+  "hlsPath": "/media/movies/exemplo/master.m3u8",
+  "duration": 5400
+}
+
+Para ver o que tem no banco:
+  sqlite3 server/prisma/dev.db "SELECT * FROM Title;"
+
+───────────────────────────────────────────────────────────────────
+
+🛠️ TROUBLESHOOTING:
+─────────────────────────────────────────────────────────────────────
+
+❓ Como sei se a API está rodando?
+
+   # PowerShell
+   Test-NetConnection -ComputerName localhost -Port 3001
+
+   # Navegador
+   http://localhost:3001/api/titles
+
+   ✅ Retorna JSON → Funcionando
+   ❌ Erro de conexão → Não está rodando
+
+
+❓ Como sei se o banco tem dados?
+
+   sqlite3 server/prisma/dev.db "SELECT COUNT(*) FROM Title;"
+
+   ✅ Retorna > 0 → Tem dados
+   ❌ Retorna 0 → Vazio (rodar seed)
+
+
+❓ Como limpar tudo e recomeçar?
+
+   # Parar processos
+   taskkill /F /IM node.exe
+
+   # Limpar cache
+   Remove-Item -Recurse -Force web\node_modules\.vite
+
+   # Deletar e recriar banco
+   Remove-Item server\prisma\dev.db
+   cd server
+   npx prisma migrate dev --name init
+
+   # Popular novamente
+   npm run dev
+   # Em outro terminal:
+   curl -X POST http://localhost:3001/api/dev/seed
+
+
+❓ Como adicionar mais filmes?
+
+   Opção 1: Chamar seed várias vezes
+   curl -X POST http://localhost:3001/api/dev/seed
+
+   Opção 2: Inserir direto no banco
+   sqlite3 server/prisma/dev.db
+   INSERT INTO Title (name, description, coverUrl, hlsPath, duration)
+   VALUES ('Meu Filme', 'Descrição', '/capa.jpg', '/video.m3u8', 7200);
+
+
+❓ Vejo erro "Failed to fetch" no console?
+
+   A API não está rodando!
+   → cd server && npm run dev
+
+
+❓ Player aparece mas vídeo não carrega?
+
+   O arquivo HLS não existe no caminho especificado.
+   → Converter um vídeo com FFmpeg (veja README.md)
+
+───────────────────────────────────────────────────────────────────
+
+📚 ARQUIVOS DE AJUDA CRIADOS:
+─────────────────────────────────────────────────────────────────────
+
+✅ COMO_FUNCIONA.md
+   → Explicação COMPLETA e detalhada da arquitetura
+
+✅ GUIA_RAPIDO.md
+   → Instruções rápidas e FAQ
+
+✅ verificar-status.ps1
+   → Script para verificar status de tudo
+
+✅ iniciar-projeto.ps1
+   → Script para iniciar tudo automaticamente
+
+✅ SOLUCAO.txt (este arquivo)
+   → Resumo visual da solução
+
+───────────────────────────────────────────────────────────────────
+
+🎯 CHECKLIST FINAL:
+─────────────────────────────────────────────────────────────────────
+
+Antes de rodar, verifique:
+
+□ Node.js instalado (node --version)
+□ Dependências instaladas (server/node_modules e web/node_modules)
+□ Banco de dados criado (server/prisma/dev.db)
+□ Backend rodando (porta 3001)
+□ Banco populado (pelo menos 1 título)
+□ Frontend rodando (porta 5174)
+□ Console do navegador sem erros (F12)
+
+Se todos estiverem ✅ → Deve funcionar!
+
+═══════════════════════════════════════════════════════════════════
+
+💡 DICA: Execute .\verificar-status.ps1 para ver tudo de uma vez!
+
+═══════════════════════════════════════════════════════════════════
+

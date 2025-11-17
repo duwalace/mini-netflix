@@ -1,0 +1,165 @@
+.movie-card {
+  position: relative;
+  text-decoration: none;
+  color: var(--netflix-white);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  display: block;
+}
+
+.movie-card:hover {
+  transform: scale(1.05);
+  z-index: 10;
+}
+
+.movie-card-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--netflix-gray);
+}
+
+.movie-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.movie-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--netflix-gray) 0%, var(--netflix-black) 100%);
+  padding: 1rem;
+}
+
+.movie-card-placeholder span {
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.movie-card-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.7) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+}
+
+.movie-card:hover .movie-card-overlay {
+  opacity: 1;
+}
+
+.movie-card-info {
+  transform: translateY(20px);
+  transition: transform 0.3s ease;
+}
+
+.movie-card:hover .movie-card-info {
+  transform: translateY(0);
+}
+
+.movie-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+}
+
+.movie-card-description {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin: 0 0 0.75rem 0;
+  opacity: 0.9;
+}
+
+.movie-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.movie-card-btn {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--netflix-black);
+}
+
+.movie-card-btn:hover {
+  background-color: var(--netflix-white);
+  transform: scale(1.1);
+}
+
+.play-btn {
+  background-color: var(--netflix-white);
+}
+
+.icon-btn {
+  background-color: rgba(42, 42, 42, 0.8);
+  color: var(--netflix-white);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.icon-btn:hover {
+  background-color: rgba(42, 42, 42, 1);
+  border-color: var(--netflix-white);
+}
+
+.expand-btn {
+  margin-left: auto;
+}
+
+.movie-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.movie-duration {
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .movie-card-title {
+    font-size: 0.9rem;
+  }
+  
+  .movie-card-description {
+    font-size: 0.75rem;
+  }
+  
+  .movie-card-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
